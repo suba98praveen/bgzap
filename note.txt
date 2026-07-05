@@ -1,0 +1,27 @@
+Bro, important: SEO වල https://bgremoverpro.com/ and preview-image.jpg තියෙන තැන් hosting කරද්දි ඔයාගේ real domain/image URL එකට change කරන්න.
+
+Host karaddi canonical/OG URL tika oyage real domain ekata replace karanna bro.
+
+
+
+cd "C:\Users\Praveen\Desktop\New folder (4)\backend"
+
+python -m pip uninstall -y torch torchvision torchaudio basicsr realesrgan gfpgan
+
+python -m pip install torch==2.1.2+cpu torchvision==0.16.2+cpu torchaudio==2.1.2+cpu --index-url https://download.pytorch.org/whl/cpu
+
+python -m pip install basicsr realesrgan gfpgan opencv-python
+
+Then test:
+
+python -c "import torch; import torchvision; print(torch.__version__); print(torchvision.__version__); print(torch.cuda.is_available())"
+
+Expected:
+
+2.1.2+cpu
+0.16.2+cpu
+False
+
+Then backend run karanna:
+
+python main.py

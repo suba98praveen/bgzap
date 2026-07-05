@@ -1,0 +1,275 @@
+<!-- Homepage.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+
+  <!-- Primary SEO Meta Tags -->
+  <title>BG Remover Pro | Free AI Background Remover & Online Image Editor</title>
+  <meta name="description" content="Remove image backgrounds online for free with BG Remover Pro. Use AI background removal, upscale images 2x or 4x, add text and shapes, then download PNG or JPG images instantly." />
+  <meta name="keywords" content="free background remover, AI background remover, remove background online, transparent PNG, JPG download, upscale image, AI image editor, online image editor, Canva style editor" />
+  <meta name="author" content="BG Remover Pro" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#6c5aff" />
+
+  <!-- Canonical URL -->
+  <!-- Change this to your real hosted domain -->
+  <link rel="canonical" href="https://bgremoverpro.com/" />
+
+  <!-- Open Graph SEO -->
+  <meta property="og:title" content="BG Remover Pro - Free AI Image Editor & Background Remover" />
+  <meta property="og:description" content="Remove backgrounds, upscale 2x/4x, add shapes, text, draw, and download PNG or JPG images online." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bgremoverpro.com/" />
+  <meta property="og:site_name" content="BG Remover Pro" />
+  <meta property="og:image" content="https://bgremoverpro.com/preview-image.jpg" />
+
+  <!-- Twitter Card SEO -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BG Remover Pro - Free AI Background Remover" />
+  <meta name="twitter:description" content="Remove image backgrounds online with AI and download transparent PNG or JPG files for free." />
+  <meta name="twitter:image" content="https://bgremoverpro.com/preview-image.jpg" />
+
+  <!-- Performance SEO -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+
+  <!-- Schema Markup For Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BG Remover Pro",
+    "description": "Free AI-powered background remover and online image editor for PNG and JPG designs.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "All",
+    "url": "https://bgremoverpro.com/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- Fabric.js & Font Awesome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="Homepage.css" />
+</head>
+
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" aria-label="Main navigation">
+  <div class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+    <h2>BG Remover</h2>
+  </div>
+
+  <!-- CSS Only Hamburger Menu -->
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open navigation menu" />
+
+  <label for="nav-toggle" class="hamburger" aria-label="Toggle navigation menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <ul class="nav-menu">
+    <li class="active"><a href="index.html">Home</a></li>
+    <li><a href="how-it-works.html">How it Works</a></li>
+    <li><a href="blog.html">Blog Section</a></li>
+    <li><a href="about.html">About Us</a></li>
+    <li><a href="contact.html">Contact Us</a></li>
+    <li><a href="privacy-policy.html">Privacy Policy</a></li>
+    <li><a href="terms.html">Terms & Conditions</a></li>
+  </ul>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<div class="container">
+
+  <section class="hero">
+    <h1>Design Like a Pro with <span>BG Remover</span></h1>
+    <p>Upload images, remove backgrounds, upscale 2x/4x, add shapes, text, draw. Download PNG or JPG with transparent or white background.</p>
+    
+    <!-- Download Options & Reset Canvas placed here -->
+    <div class="hero-download-options">
+      <label><input type="checkbox" id="downloadTransparent" checked /> Transparent</label>
+      <label>Format <select id="downloadFormat"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
+      <label>Upscale <select id="downloadUpscale"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+      <button class="how-btn" id="resetCanvasBtn"><i class="fa-solid fa-rotate-left"></i> Reset Canvas</button>
+      <button class="how-btn primary download-hero-btn" id="downloadFinalBtnHero"><i class="fa-solid fa-download"></i> Download</button>
+    </div>
+  </section>
+
+  <!-- ===== EDITOR ===== -->
+  <section class="editor-layout" id="editor">
+
+    <!-- LEFT PANEL -->
+    <aside class="left-panel">
+      <div class="tool-section">
+        <div class="label">🛠 Tools</div>
+        <button class="tool-btn active" data-tool="select"><i class="fa-solid fa-arrow-pointer"></i><span>Select</span></button>
+        <button class="tool-btn" data-tool="move"><i class="fa-solid fa-hand"></i><span>Move</span></button>
+        <button class="tool-btn" data-tool="draw"><i class="fa-solid fa-pen"></i><span>Draw</span></button>
+        <button class="tool-btn" data-tool="text"><i class="fa-solid fa-font"></i><span>Text</span></button>
+        <button class="tool-btn" data-tool="shape" id="shapeGalleryBtn"><i class="fa-regular fa-square"></i><span>Shapes</span></button>
+        <button class="tool-btn" data-tool="erase"><i class="fa-solid fa-eraser"></i><span>Erase</span></button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="tool-section">
+        <div class="label">✏️ Draw Settings</div>
+        <div class="prop-row"><label>Color</label><input type="color" id="drawColor" value="#6c5aff" /></div>
+        <div class="prop-row"><label>Size</label><input type="range" id="brushSize" min="2" max="50" value="8" /><span id="brushSizeLabel">8</span></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="tool-section">
+        <div class="label">📸 Add Elements</div>
+        <button class="tool-btn upload-btn" id="uploadImageBtn"><i class="fa-solid fa-cloud-arrow-up"></i><span>Upload Image</span></button>
+        <button class="tool-btn" id="removeBgBtn"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Remove BG</span></button>
+        <button class="tool-btn" id="upscaleImageBtn"><i class="fa-solid fa-expand"></i><span>Upscale Image</span></button>
+
+        <div class="upscale-options" id="upscaleOptions">
+          <button class="upscale-option" data-factor="1">1x</button>
+          <button class="upscale-option" data-factor="2">2x</button>
+          <button class="upscale-option" data-factor="4">4x</button>
+          <button class="upscale-option cancel" id="upscaleCancel">Cancel</button>
+        </div>
+
+        <button class="tool-btn" id="duplicateBtn"><i class="fa-regular fa-copy"></i><span>Duplicate</span></button>
+        <button class="tool-btn" id="deleteBtn"><i class="fa-regular fa-trash-can"></i><span>Delete</span></button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="tool-section">
+        <div class="label">🧽 Manual BG Edit</div>
+        <button class="tool-btn" data-tool="manualRemove" id="manualRemoveBtn"><i class="fa-solid fa-eraser"></i><span>Manual Remove</span></button>
+        <button class="tool-btn" data-tool="manualRecover" id="manualRecoverBtn"><i class="fa-solid fa-paintbrush"></i><span>Manual Recover</span></button>
+        <button class="tool-btn" data-tool="manualStop" id="manualStopBtn"><i class="fa-solid fa-hand"></i><span>Stop</span></button>
+        <div class="prop-row"><label>Size</label><input type="range" id="manualBrushSize" min="4" max="100" step="1" value="24" /><span id="manualBrushSizeLabel">24</span></div>
+      </div>
+      
+      <div class="divider"></div>
+      <div class="tool-section">
+        <div class="label">🎨 Background</div>
+        <button class="tool-btn" id="bgTransparent"><i class="fa-regular fa-circle"></i><span>Transparent</span></button>
+        <div class="bg-color-inline" style="display:flex;gap:4px;align-items:center;padding:2px 0;">
+          <button class="tool-btn" id="bgColorPicker" type="button"><i class="fa-solid fa-palette"></i><span>Color</span></button>
+          <input type="color" id="bgColorInput" value="#ffffff" style="width:28px;height:28px;border:none;background:transparent;cursor:pointer;" />
+          <button class="tool-btn small" id="bgColorApplyBtn"><i class="fa-solid fa-check"></i></button>
+        </div>
+        <button class="tool-btn" id="bgGradient"><i class="fa-solid fa-fill-drip"></i><span>Gradient</span></button>
+        <button class="tool-btn" id="bgImageBtn"><i class="fa-solid fa-image"></i><span>Image / Crop</span></button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="tool-section">
+        <div class="label">📐 Canvas Size</div>
+        <div class="size-controls">
+          <input type="number" id="canvasWidth" value="800" min="200" max="2000" step="10" />
+          <span>×</span>
+          <input type="number" id="canvasHeight" value="500" min="200" max="2000" step="10" />
+          <button class="tool-btn small" id="applySizeBtn"><i class="fa-solid fa-check"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CANVAS -->
+    <div class="canvas-wrapper">
+      <div class="canvas-container">
+        <canvas id="editCanvas" width="800" height="500"></canvas>
+        <input type="file" id="fileInput" accept="image/*" style="display:none" multiple />
+        <div class="canvas-controls">
+          <button id="undoBtn"><i class="fa-solid fa-undo"></i></button>
+          <button id="redoBtn"><i class="fa-solid fa-redo"></i></button>
+          <button id="zoomInBtn"><i class="fa-solid fa-plus"></i></button>
+          <span id="zoomLevel">100%</span>
+          <button id="zoomOutBtn"><i class="fa-solid fa-minus"></i></button>
+          <button id="fitCanvasBtn"><i class="fa-solid fa-expand"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+      <div class="prop-group">
+        <div class="prop-title">Transform</div>
+        <div class="prop-row"><label>X</label><input type="number" id="posX" value="0" step="1" /></div>
+        <div class="prop-row"><label>Y</label><input type="number" id="posY" value="0" step="1" /></div>
+        <div class="prop-row"><label>W</label><input type="number" id="objWidth" value="100" step="1" /></div>
+        <div class="prop-row"><label>H</label><input type="number" id="objHeight" value="100" step="1" /></div>
+        <div class="prop-row"><label>Rot</label><input type="number" id="objRotation" value="0" step="1" /></div>
+        <div class="prop-row"><label>Opacity</label><input type="range" id="objOpacity" min="0" max="1" step="0.01" value="1" /></div>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-title">Background Settings</div>
+        <div class="prop-row"><label>Color</label><input type="color" id="backgroundColorInput" value="#ffffff" /><button class="action-btn" id="applyBgColorBtn">Apply</button></div>
+        <div class="prop-row"><label>Image</label><select id="bgImageMode"><option value="fit">Fit</option><option value="cover">Fill/Crop</option><option value="stretch">Stretch</option><option value="original">Original</option></select></div>
+        <div class="prop-row bg-buttons" style="display:flex;gap:4px;flex-wrap:wrap;"><button class="action-btn" id="bgImageFitBtn">Fit</button><button class="action-btn" id="bgImageFillBtn">Fill/Crop</button><button class="action-btn" id="bgImageStretchBtn">Stretch</button></div>
+        <div class="prop-row bg-buttons" style="display:flex;gap:4px;flex-wrap:wrap;"><button class="action-btn" id="bgSetSelectedBtn">Set Selected BG</button><button class="action-btn" id="lockBgBtn">Lock BG</button><button class="action-btn" id="unlockBgBtn">Edit BG</button><button class="action-btn" id="clearBgImageBtn">Clear BG</button></div>
+        <p class="crop-helper-note">Tip: background image is selectable. Drag, resize, or move outside canvas to crop.</p>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-title">Shape Settings</div>
+        <div class="prop-row"><label>Color</label><input type="color" id="shapeColor" value="#6c5aff" /><button class="action-btn" id="shapeColorApply">Apply</button></div>
+        <div class="prop-row"><label>Border</label><input type="range" id="borderSize" min="0" max="10" step="0.5" value="2" /><span id="borderSizeLabel">2</span><button class="action-btn" id="borderApply">Apply</button></div>
+        <div class="prop-row"><label>Border Color</label><input type="color" id="borderColor" value="#3a2a8a" /></div>
+        <div class="prop-row"><button class="action-btn" id="applyToSelectedShape">Apply to Selected Shape</button></div>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-title">Image Adjust</div>
+        <div class="prop-row"><label>Bright</label><input type="range" id="brightness" min="-1" max="1" step="0.01" value="0" /></div>
+        <div class="prop-row"><label>Contrast</label><input type="range" id="contrast" min="-1" max="1" step="0.01" value="0" /></div>
+        <div class="prop-row"><label>Saturate</label><input type="range" id="saturation" min="0" max="2" step="0.01" value="1" /></div>
+        <div class="prop-row"><button class="action-btn" id="applyAdjustBtn">Apply Adjust</button></div>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-title">Text (selected)</div>
+        <div class="prop-row"><label>Font</label><select id="fontFamily"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="Courier New">Courier</option><option value="Verdana">Verdana</option></select></div>
+        <div class="prop-row"><label>Size</label><input type="number" id="fontSize" value="32" step="1" /></div>
+        <div class="prop-row"><label>Color</label><input type="color" id="fontColor" value="#000000" /></div>
+        <div class="prop-row"><button class="action-btn" id="boldBtn"><i class="fa-solid fa-bold"></i></button><button class="action-btn" id="italicBtn"><i class="fa-solid fa-italic"></i></button><button class="action-btn" id="underlineBtn"><i class="fa-solid fa-underline"></i></button></div>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-title">Layers (Drag to reorder)</div>
+        <div class="layer-list" id="layerList"></div>
+        <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;"><button class="action-btn" id="layerUp">Up</button><button class="action-btn" id="layerDown">Down</button><button class="action-btn" id="layerTop">Top</button><button class="action-btn" id="layerBottom">Bottom</button></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- SHAPES MODAL -->
+  <div class="shapes-modal" id="shapesModal">
+    <div class="shapes-modal-content">
+      <div class="shapes-modal-header"><h3><i class="fa-regular fa-square"></i> Shapes Gallery</h3><button class="close-modal" id="closeShapesModal"><i class="fa-solid fa-times"></i></button></div>
+      <div class="shapes-grid" id="shapesGrid"></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="feature"><div class="feature-icon blue"><i class="fa-solid fa-bolt"></i></div><h4>Fast Processing</h4><p>AI background removal in seconds</p></div>
+    <div class="feature"><div class="feature-icon purple"><i class="fa-solid fa-bullseye"></i></div><h4>High Accuracy</h4><p>Precise edge detection</p></div>
+    <div class="feature"><div class="feature-icon green"><i class="fa-solid fa-shield-halved"></i></div><h4>100% Secure</h4><p>Images auto-deleted</p></div>
+    <div class="feature"><div class="feature-icon orange"><i class="fa-regular fa-image"></i></div><h4>Free to Download</h4><p>PNG or JPG, upscale 4x</p></div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 BG Remover Pro - Free Canva Style Editor. All rights reserved.</p>
+    <p class="footer-tagline">Remove backgrounds, upscale, design - All in one place</p>
+  </footer>
+</div>
+
+<script src="Homepage.js"></script>
+</body>
+</html>
