@@ -3,6 +3,11 @@ warnings.filterwarnings("ignore")
 
 from io import BytesIO
 from pathlib import Path
+import os
+import re
+import smtplib
+import ssl
+from email.message import EmailMessage
 import threading
 
 from fastapi import FastAPI, UploadFile, File, Form
@@ -10,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from PIL import Image, ImageFilter, ImageEnhance
 from rembg import remove, new_session
+from pydantic import BaseModel
 
 # =====================================================
 # OPTIONAL AI IMPORTS
@@ -75,6 +81,25 @@ CONTRAST_BOOST = 1.03
 COLOR_BOOST = 1.02
 
 SUPPORTED_UPSCALE = {1, 2, 4}
+
+# =====================================================
+# CONTACT EMAIL CONFIG
+# =====================================================
+# Keep SMTP_APP_PASSWORD only in server environment variables.
+# Do NOT put Gmail app password in frontend code or GitHub.
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_EMAIL = os.getenv("SMTP_EMAIL", "bgremoverkit@gmail.com")
+SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD", "")
+CONTACT_RECEIVER = os.getenv("CONTACT_RECEIVER", "bgremoverkit@gmail.com")
+
+
+class ContactRequest(BaseModel):
+    name: str
+    email: str
+    subject: str
+    message: str
+
 
 # Lazy-loaded AI model cache
 _ai_lock = threading.Lock()
@@ -331,6 +356,53 @@ def ai_upscale_pil(image: Image.Image, upscale: int, image_type: str = "auto") -
 
     return final_img
 
+
+# =====================================================
+# CONTACT HELPERS
+# =====================================================
+
+def is_valid_email(email: str) -> bool:
+    return bool(re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email or ""))
+
+
+def clean_contact_value(value: str, max_length: int) -> str:
+    value = (value or "").strip()
+    return value[:max_length]
+
+
+def send_contact_email(contact: ContactRequest):
+    if not SMTP_APP_PASSWORD:
+        raise RuntimeError(
+            "SMTP_APP_PASSWORD is not configured. "
+            "Create a Gmail App Password and add it to the server environment."
+        )
+
+    name = clean_contact_value(contact.name, 120)
+    email = clean_contact_value(contact.email, 180)
+    subject = clean_contact_value(contact.subject, 180)
+    message = clean_contact_value(contact.message, 5000)
+
+    msg = EmailMessage()
+    msg["From"] = SMTP_EMAIL
+    msg["To"] = CONTACT_RECEIVER
+    msg["Reply-To"] = email
+    msg["Subject"] = f"[BG Remover Kit Contact] {subject}"
+
+    msg.set_content(
+        f"New contact message from BG Remover Kit\n\n"
+        f"Name: {name}\n"
+        f"Email: {email}\n"
+        f"Subject: {subject}\n\n"
+        f"Message:\n{message}\n"
+    )
+
+    context = ssl.create_default_context()
+
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=30) as server:
+        server.starttls(context=context)
+        server.login(SMTP_EMAIL, SMTP_APP_PASSWORD)
+        server.send_message(msg)
+
 # =====================================================
 # ROUTES
 # =====================================================
@@ -351,6 +423,60 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/contact")
+async def contact(payload: ContactRequest):
+    try:
+        name = clean_contact_value(payload.name, 120)
+        email = clean_contact_value(payload.email, 180)
+        subject = clean_contact_value(payload.subject, 180)
+        message = clean_contact_value(payload.message, 5000)
+
+        if not name or not email or not subject or not message:
+            return JSONResponse(
+                content={"error": "Please fill in all contact form fields."},
+                status_code=400,
+            )
+
+        if not is_valid_email(email):
+            return JSONResponse(
+                content={"error": "Please enter a valid email address."},
+                status_code=400,
+            )
+
+        if len(message) < 5:
+            return JSONResponse(
+                content={"error": "Please enter a longer message."},
+                status_code=400,
+            )
+
+        contact_data = ContactRequest(
+            name=name,
+            email=email,
+            subject=subject,
+            message=message,
+        )
+
+        send_contact_email(contact_data)
+
+        return {
+            "status": "success",
+            "message": "Your message has been sent successfully.",
+        }
+
+    except Exception as error:
+        print("CONTACT EMAIL ERROR:", str(error))
+        return JSONResponse(
+            content={
+                "error": (
+                    "Could not send your message right now. "
+                    "Please email bgremoverkit@gmail.com directly."
+                )
+            },
+            status_code=500,
+        )
+
 
 
 @app.post("/process-image")
