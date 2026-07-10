@@ -70,4 +70,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentYear = new Date().getFullYear();
     footerYear.innerHTML = footerYear.innerHTML.replace("2026", currentYear);
   }
+  if (typeof gtag !== "undefined") {
+    gtag("event", "page_view", {
+      page_title: "About - BG Remover Kit",
+      page_location: window.location.href
+    });
+  }
+
 });

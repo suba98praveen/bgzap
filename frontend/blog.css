@@ -974,3 +974,74 @@ body {
   background: #4f46ff;
   color: white;
 }
+
+
+/* ========== PAGINATION FIX - CENTER NUMBERS PROPERLY ========== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 50px auto;
+  width: 100%;
+}
+
+.pagination button,
+.pagination .page-btn,
+.pagination .prev-btn,
+.pagination .next-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e8e9ff;
+  background: #ffffff;
+  color: #475569;
+  border-radius: 12px;
+  line-height: 1;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  transition: all 0.25s ease;
+}
+
+.pagination button:hover:not(:disabled),
+.pagination .page-btn:hover,
+.pagination .prev-btn:hover:not(:disabled),
+.pagination .next-btn:hover:not(:disabled) {
+  background: #ede9ff;
+  color: #4f46ff;
+  transform: translateY(-2px);
+}
+
+.pagination .active-page {
+  background: linear-gradient(135deg, #6b5cff, #4338ff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 10px 22px rgba(79, 70, 255, 0.28);
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Make recent post links look and behave clearly */
+.small-card {
+  min-height: 96px;
+}
+
+.small-image-link img {
+  display: block;
+}
+
+.small-title-link {
+  display: inline-block;
+}
+

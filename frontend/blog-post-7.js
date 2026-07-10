@@ -158,6 +158,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // Escape HTML Helper
   function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
   
+  // Analytics page event
+  if (typeof gtag !== "undefined") {
+    gtag("event", "page_view", {
+      page_title: "Blog Post 7 - BG Remover Kit",
+      page_location: window.location.href
+    });
+  }
+
   // Console Log
   console.log(`📄 Blog post loaded: ${document.title}`);
   console.log(`🔍 SEO optimized | Free online background removal guide`);

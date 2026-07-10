@@ -10,7 +10,7 @@
     if (el) el.addEventListener(ev, fn);
   };
 
-  const API_URL = "http://127.0.0.1:8000";
+  const API_URL = "";
 
   const canvas = new fabric.Canvas("editCanvas", {
     backgroundColor: "#ffffff",
@@ -231,8 +231,23 @@ function hideProcessingOverlay(successMessage) {
     const w = canvas.wrapperEl;
     if (!w) return;
 
+    const canvasWrapper = document.querySelector(".canvas-wrapper");
+    const logicalWidth = canvas.getWidth();
+    const logicalHeight = canvas.getHeight();
+
+    let availableWidth = logicalWidth;
+
+    if (canvasWrapper) {
+      const wrapperWidth = canvasWrapper.clientWidth || logicalWidth;
+      availableWidth = Math.max(260, wrapperWidth - 16);
+    }
+
+    const displayScale = Math.min(1, availableWidth / logicalWidth);
+    const displayWidth = Math.round(logicalWidth * displayScale);
+    const displayHeight = Math.round(logicalHeight * displayScale);
+
     w.style.padding = "0";
-    w.style.margin = "0";
+    w.style.margin = "0 auto";
     w.style.border = "none";
     w.style.boxShadow = "none";
     w.style.background = "transparent";
@@ -240,9 +255,9 @@ function hideProcessingOverlay(successMessage) {
     w.style.display = "block";
     w.style.position = "relative";
     w.style.overflow = "hidden";
-    w.style.width = canvas.getWidth() + "px";
-    w.style.height = canvas.getHeight() + "px";
-    w.style.maxWidth = "100%";
+    w.style.setProperty("width", displayWidth + "px", "important");
+    w.style.setProperty("height", displayHeight + "px", "important");
+    w.style.setProperty("max-width", "100%", "important");
     w.style.flex = "0 0 auto";
 
     [canvas.lowerCanvasEl, canvas.upperCanvasEl].forEach(el => {
@@ -253,9 +268,19 @@ function hideProcessingOverlay(successMessage) {
       el.style.display = "block";
       el.style.left = "0";
       el.style.top = "0";
+      el.style.setProperty("width", displayWidth + "px", "important");
+      el.style.setProperty("height", displayHeight + "px", "important");
+      el.style.setProperty("max-width", "100%", "important");
     });
 
     canvas.calcOffset();
+  }
+
+  function fitCanvasToMobile() {
+    fixWrapper();
+    canvas.calcOffset();
+    canvas.requestRenderAll();
+    refreshBrushCursor();
   }
 
   function showNotification(msg) {
@@ -3506,10 +3531,9 @@ function hideProcessingOverlay(successMessage) {
 
   on($("downloadFinalBtnHero"), "click", downloadFinal);
 
-  window.addEventListener("resize", () => {
-    fixWrapper();
-    canvas.calcOffset();
-    refreshBrushCursor();
+  window.addEventListener("resize", fitCanvasToMobile);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(fitCanvasToMobile, 250);
   });
 
   window.addEventListener(
@@ -3534,6 +3558,6 @@ function hideProcessingOverlay(successMessage) {
     updateUndoRedo();
     saveHistory();
 
-    console.log("✅ BG Remover Pro loaded with fixed layer select, rename, and drag reorder");
+    console.log("✅ BG Remover Kit loaded with fixed layer select, rename, and drag reorder");
   }, 100);
 })();

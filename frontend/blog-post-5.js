@@ -1,6 +1,6 @@
 // ============================================
 // BLOG POST PAGE 5 - COMPLETE JAVASCRIPT
-// BG Remover Hits 50,000 Daily Users
+// BG Remover Kit Hits 50,000 Daily Users
 // ============================================
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -221,5 +221,12 @@ document.addEventListener('DOMContentLoaded', function() {
   console.log(`📄 Blog post loaded: ${document.title}`);
   console.log(`🎉 Celebrating 50,000 daily users milestone!`);
   console.log(`🔍 SEO optimized | Interactive features enabled`);
+
+  if (typeof gtag !== "undefined") {
+    gtag("event", "page_view", {
+      page_title: "Blog Post 5 - BG Remover Kit",
+      page_location: window.location.href
+    });
+  }
   
 });

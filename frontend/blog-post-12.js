@@ -162,21 +162,18 @@ document.addEventListener('DOMContentLoaded', function() {
   // Escape HTML Helper Function
   function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
   
-  // Reading Time Calculator
-  const postContent = document.querySelector('.post-content');
-  const readingTimeSpan = document.querySelector('.post-meta span:nth-child(2)');
-  if (postContent && readingTimeSpan) {
-    const text = postContent.innerText;
-    const wordsPerMinute = 200;
-    const wordCount = text.split(/\s+/).length;
-    const readingTime = Math.ceil(wordCount / wordsPerMinute);
-    if (!readingTimeSpan.innerText.includes(`${readingTime} min`)) {
-      readingTimeSpan.innerHTML = `<i class="fa-regular fa-clock" aria-hidden="true"></i> ${readingTime} min read`;
-    }
+  // Reading time is fixed in the HTML for this article.
+
+  // Analytics page event
+  if (typeof gtag !== "undefined") {
+    gtag("event", "page_view", {
+      page_title: "Blog Post 12 - BG Remover Kit",
+      page_location: window.location.href
+    });
   }
-  
+
   // Console Log
   console.log(`📄 Blog post loaded: ${document.title}`);
-  console.log(`🔍 SEO optimized | Logo background removal guide | Interactive features enabled`);
-  
+  console.log(`🔍 SEO optimized | BG Remover Kit blog post | Interactive features enabled`);
+
 });

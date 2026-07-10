@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 4 - COMPLETE JAVASCRIPT
-// New Features: Faster, Smarter & More Powerful
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // ========== 1. SMOOTH SCROLL FOR TABLE OF CONTENTS ==========
@@ -314,21 +309,15 @@ document.addEventListener('DOMContentLoaded', function() {
   // ========== 14. TRACK PAGE VIEW ==========
   console.log(`📄 Blog post loaded: ${document.title}`);
   console.log(`🔍 SEO optimized | Interactive features enabled | Share buttons ready`);
-  
-  // ========== 15. READING TIME CALCULATOR ==========
-  const postContent = document.querySelector('.post-content');
-  const readingTimeSpan = document.querySelector('.post-meta span:nth-child(2)');
-  
-  if (postContent && readingTimeSpan) {
-    const text = postContent.innerText;
-    const wordsPerMinute = 200;
-    const wordCount = text.split(/\s+/).length;
-    const readingTime = Math.ceil(wordCount / wordsPerMinute);
-    
-    const currentTime = readingTimeSpan.innerText;
-    if (!currentTime.includes(`${readingTime} min`)) {
-      readingTimeSpan.innerHTML = `<i class="fa-regular fa-clock" aria-hidden="true"></i> ${readingTime} min read`;
-    }
+
+  if (typeof gtag !== "undefined") {
+    gtag("event", "page_view", {
+      page_title: "Blog Post - BG Remover Kit",
+      page_location: window.location.href
+    });
   }
   
+  // ========== 15. READING TIME ==========
+  // Reading time is fixed in the HTML for this article.
+
 });

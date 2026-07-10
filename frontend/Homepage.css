@@ -1056,3 +1056,99 @@ body {
     font-size: 12px;
   }
 }
+
+/* ========== MOBILE CANVAS RESPONSIVE FIX ========== */
+.editor-layout,
+.canvas-wrapper,
+.canvas-container {
+  min-width: 0;
+}
+
+.canvas-wrapper {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Outer canvas card */
+.editor-layout > .canvas-wrapper > .canvas-container {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Important: do NOT force Fabric.js internal canvas wrapper to height:auto.
+   Fabric uses absolute canvases, so height:auto can make the canvas disappear. */
+.editor-layout > .canvas-wrapper > .canvas-container > .canvas-container {
+  max-width: 100%;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.editor-layout canvas.lower-canvas,
+.editor-layout canvas.upper-canvas,
+#editCanvas {
+  touch-action: none;
+}
+
+@media (max-width: 768px) {
+  .editor-layout {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .canvas-wrapper {
+    order: 1;
+    width: 100%;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .left-panel {
+    order: 2;
+  }
+
+  .right-panel {
+    order: 3;
+  }
+
+  .editor-layout > .canvas-wrapper > .canvas-container {
+    width: 100%;
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .canvas-controls {
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 18px;
+  }
+
+  .canvas-controls button {
+    padding: 6px 9px;
+  }
+
+  .canvas-controls span {
+    min-width: 42px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .editor-layout {
+    padding: 10px;
+  }
+
+  .editor-layout > .canvas-wrapper > .canvas-container {
+    padding: 5px;
+  }
+
+  .canvas-controls {
+    gap: 4px;
+  }
+
+  .canvas-controls button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}

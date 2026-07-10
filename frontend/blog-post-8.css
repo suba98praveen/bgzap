@@ -454,3 +454,78 @@ body {
 
 ::selection { background: #4f46ff; color: white; }
 ::-moz-selection { background: #4f46ff; color: white; }
+
+
+/* ========== BLOG POST 8 GLOBAL LINK FIXES ========== */
+.popular-post h4 a,
+.popular-post h4 a:visited {
+  color: #081028;
+  text-decoration: none;
+  font-weight: 700;
+  line-height: 1.4;
+  transition: color 0.25s ease;
+}
+
+.popular-post h4 a:hover,
+.popular-post h4 a:focus {
+  color: #4f46ff;
+  text-decoration: none;
+}
+
+.related-card {
+  position: relative;
+}
+
+.related-image-link {
+  display: block;
+  margin: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.related-image-link img {
+  display: block;
+}
+
+.related-title-link,
+.related-title-link:visited {
+  color: #081028;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.related-title-link:hover,
+.related-title-link:focus {
+  color: #4f46ff;
+  text-decoration: none;
+}
+
+.related-read-link,
+.related-read-link:visited {
+  color: #4f46ff;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.related-read-link:hover,
+.related-read-link:focus {
+  color: #4338ff;
+  text-decoration: none;
+  transform: translateX(5px);
+}
+
+.related-card .related-image-link {
+  display: block;
+  margin: 0;
+}
+
+.related-card .related-title-link {
+  display: inline;
+  margin: 0;
+}
+
+.related-card .related-read-link {
+  display: inline-block;
+  margin: 0 18px 18px;
+}
+

@@ -1,420 +1,375 @@
-// Filter Functionality
-const filterTabs = document.querySelectorAll('.tab');
-const blogCards = document.querySelectorAll('.blog-card');
-const searchInput = document.getElementById('searchInput');
+document.addEventListener("DOMContentLoaded", () => {
+  const filterTabs = Array.from(document.querySelectorAll(".tab"));
+  const blogCards = Array.from(document.querySelectorAll(".blog-card"));
+  const searchInput = document.getElementById("searchInput");
 
-const PAGE_STORAGE_KEY = 'bgRemoverBlogCurrentPage';
-const SCROLL_STORAGE_KEY = 'bgRemoverBlogScrollY';
+  const pageBtns = Array.from(document.querySelectorAll(".page-btn"));
+  const prevBtn = document.querySelector(".prev-btn");
+  const nextBtn = document.querySelector(".next-btn");
 
-const pageBtns = document.querySelectorAll('.page-btn');
-const prevBtn = document.querySelector('.prev-btn');
-const nextBtn = document.querySelector('.next-btn');
+  const PAGE_STORAGE_KEY = "bgRemoverKitBlogCurrentPage";
+  const SCROLL_STORAGE_KEY = "bgRemoverKitBlogScrollY";
 
-let currentPage = 1;
-const postsPerPage = 9;
-const totalPosts = blogCards.length;
-const maxPage = Math.ceil(totalPosts / postsPerPage);
+  const postsPerPage = 9;
 
-function clampPage(page) {
+  let currentPage = 1;
+  let activeCategory = "all";
+  let searchTerm = "";
+
+  function getMaxPage(total) {
+    return Math.max(1, Math.ceil(total / postsPerPage));
+  }
+
+  function clampPage(page, maxPage) {
     const parsed = parseInt(page, 10);
-    if (isNaN(parsed)) return 1;
-    return Math.min(Math.max(parsed, 1), maxPage || 1);
-}
+    if (Number.isNaN(parsed)) return 1;
+    return Math.min(Math.max(parsed, 1), maxPage);
+  }
 
-function getPageFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const page = parseInt(params.get('page'), 10);
+  function normalizeText(value) {
+    return (value || "").toString().trim().toLowerCase();
+  }
 
-    if (!isNaN(page) && page >= 1 && page <= maxPage) {
-        return page;
-    }
+  function getMatchingCards() {
+    return blogCards.filter((card) => {
+      const cardCategory = card.getAttribute("data-category") || "";
+      const title = normalizeText(card.querySelector("h2")?.textContent);
+      const description = normalizeText(card.querySelector("p")?.textContent);
 
-    return null;
-}
+      const categoryMatch = activeCategory === "all" || cardCategory === activeCategory;
+      const searchMatch =
+        !searchTerm ||
+        title.includes(searchTerm) ||
+        description.includes(searchTerm);
 
-function saveBlogListState() {
-    try {
-        sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentPage));
-        sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY || 0));
-    } catch (error) {
-        console.warn('Could not save blog page state:', error);
-    }
-}
+      return categoryMatch && searchMatch;
+    });
+  }
 
-function getSavedPage() {
-    try {
-        const savedPage = parseInt(sessionStorage.getItem(PAGE_STORAGE_KEY), 10);
-
-        if (!isNaN(savedPage) && savedPage >= 1 && savedPage <= maxPage) {
-            return savedPage;
-        }
-    } catch (error) {
-        console.warn('Could not read saved blog page:', error);
-    }
-
-    return null;
-}
-
-function getSavedScrollY() {
-    try {
-        const savedScrollY = parseInt(sessionStorage.getItem(SCROLL_STORAGE_KEY), 10);
-
-        if (!isNaN(savedScrollY) && savedScrollY >= 0) {
-            return savedScrollY;
-        }
-    } catch (error) {
-        console.warn('Could not read saved scroll position:', error);
-    }
-
-    return null;
-}
-
-function shouldRestoreSavedState() {
-    const navigationEntries = performance.getEntriesByType
-        ? performance.getEntriesByType('navigation')
-        : [];
-
-    const navigationType = navigationEntries.length ? navigationEntries[0].type : '';
-    const cameFromBlogPost = document.referrer && document.referrer.includes('blog-post');
-
-    return navigationType === 'back_forward' || cameFromBlogPost;
-}
-
-function updateUrlPage(page, pushState = false) {
+  function updateUrlPage(page, pushState = false) {
     const url = new URL(window.location.href);
 
     if (page > 1) {
-        url.searchParams.set('page', String(page));
+      url.searchParams.set("page", String(page));
     } else {
-        url.searchParams.delete('page');
+      url.searchParams.delete("page");
     }
 
     const state = { blogPage: page };
 
     if (pushState) {
-        history.pushState(state, '', url);
+      history.pushState(state, "", url);
     } else {
-        history.replaceState(state, '', url);
+      history.replaceState(state, "", url);
     }
-}
+  }
 
-function getInitialPage() {
-    const urlPage = getPageFromUrl();
+  function getPageFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const page = parseInt(params.get("page"), 10);
+    return Number.isNaN(page) ? 1 : page;
+  }
 
-    if (urlPage) {
-        return urlPage;
+  function saveBlogListState() {
+    try {
+      sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentPage));
+      sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY || 0));
+    } catch (error) {
+      console.warn("Could not save blog page state:", error);
+    }
+  }
+
+  function getSavedPage() {
+    try {
+      const savedPage = parseInt(sessionStorage.getItem(PAGE_STORAGE_KEY), 10);
+      return Number.isNaN(savedPage) ? null : savedPage;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function getSavedScrollY() {
+    try {
+      const savedScrollY = parseInt(sessionStorage.getItem(SCROLL_STORAGE_KEY), 10);
+      return Number.isNaN(savedScrollY) ? null : savedScrollY;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function shouldRestoreSavedState() {
+    const navigationEntries = performance.getEntriesByType
+      ? performance.getEntriesByType("navigation")
+      : [];
+
+    const navigationType = navigationEntries.length ? navigationEntries[0].type : "";
+    const cameFromBlogPost =
+      document.referrer && document.referrer.includes("blog-post");
+
+    return navigationType === "back_forward" || cameFromBlogPost;
+  }
+
+  function updatePagination(totalMatching, maxPage) {
+    if (prevBtn) {
+      prevBtn.disabled = currentPage <= 1;
+      prevBtn.style.opacity = currentPage <= 1 ? "0.45" : "1";
+      prevBtn.style.cursor = currentPage <= 1 ? "not-allowed" : "pointer";
     }
 
-    const savedPage = getSavedPage();
-
-    if (savedPage && shouldRestoreSavedState()) {
-        return savedPage;
+    if (nextBtn) {
+      nextBtn.disabled = currentPage >= maxPage;
+      nextBtn.style.opacity = currentPage >= maxPage ? "0.45" : "1";
+      nextBtn.style.cursor = currentPage >= maxPage ? "not-allowed" : "pointer";
     }
 
-    return 1;
-}
+    pageBtns.forEach((btn) => {
+      const pageNum = parseInt(btn.textContent, 10);
+      const shouldShow = pageNum <= maxPage;
 
-// Filter by category
-function filterPosts(category) {
-    blogCards.forEach(card => {
-        const cardCategory = card.getAttribute('data-category');
-        
-        if (category === 'all' || cardCategory === category) {
-            card.style.display = 'block';
-            setTimeout(() => {
-                card.style.opacity = '1';
-                card.style.transform = 'scale(1)';
-            }, 10);
-        } else {
-            card.style.opacity = '0';
-            card.style.transform = 'scale(0.8)';
-            setTimeout(() => {
-                card.style.display = 'none';
-            }, 300);
-        }
+      btn.style.display = shouldShow ? "inline-flex" : "none";
+      btn.classList.toggle("active-page", pageNum === currentPage);
     });
-}
 
-// Add transition styles
-blogCards.forEach(card => {
-    card.style.transition = 'all 0.3s ease';
-    card.style.opacity = '1';
-});
+    const pagination = document.querySelector(".pagination");
+    if (pagination) {
+      pagination.style.display = totalMatching > postsPerPage ? "flex" : "none";
+    }
+  }
 
-// Tab click event
-filterTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        filterTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        
-        const category = tab.getAttribute('data-filter');
-        filterPosts(category);
-    });
-});
-
-// Search functionality
-if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-        const searchTerm = e.target.value.toLowerCase();
-        
-        blogCards.forEach(card => {
-            const title = card.querySelector('h2').textContent.toLowerCase();
-            const description = card.querySelector('p').textContent.toLowerCase();
-            
-            if (title.includes(searchTerm) || description.includes(searchTerm)) {
-                card.style.display = 'block';
-                card.style.opacity = '1';
-            } else {
-                card.style.opacity = '0';
-                setTimeout(() => {
-                    if (!title.includes(searchTerm) && !description.includes(searchTerm)) {
-                        card.style.display = 'none';
-                    }
-                }, 300);
-            }
-        });
-    });
-}
-
-function showPage(page, options = {}) {
+  function renderBlogPosts(options = {}) {
     const {
-        updateUrl = true,
-        pushState = false,
-        scrollToGrid = false,
-        restoreScroll = false
+      page = currentPage,
+      updateUrl = true,
+      pushState = false,
+      scrollToGrid = false,
+      restoreScroll = false
     } = options;
 
-    const safePage = clampPage(page);
-    const start = (safePage - 1) * postsPerPage;
+    const matchingCards = getMatchingCards();
+    const maxPage = getMaxPage(matchingCards.length);
+
+    currentPage = clampPage(page, maxPage);
+
+    const start = (currentPage - 1) * postsPerPage;
     const end = start + postsPerPage;
-    
-    blogCards.forEach((card, index) => {
-        if (index >= start && index < end) {
-            card.style.display = 'block';
-            setTimeout(() => {
-                card.style.opacity = '1';
-                card.style.transform = 'scale(1)';
-            }, 10);
-        } else {
-            card.style.opacity = '0';
-            card.style.transform = 'scale(0.8)';
-            setTimeout(() => {
-                card.style.display = 'none';
-            }, 300);
-        }
-    });
-    
-    pageBtns.forEach(btn => {
-        btn.classList.remove('active-page');
+    const visibleCards = matchingCards.slice(start, end);
 
-        if (parseInt(btn.textContent, 10) === safePage) {
-            btn.classList.add('active-page');
-        }
+    blogCards.forEach((card) => {
+      card.style.display = "none";
+      card.style.opacity = "0";
+      card.style.transform = "translateY(18px)";
     });
 
-    currentPage = safePage;
+    visibleCards.forEach((card, index) => {
+      card.style.display = "block";
+
+      window.setTimeout(() => {
+        card.style.opacity = "1";
+        card.style.transform = "translateY(0)";
+      }, index * 35);
+    });
+
+    updatePagination(matchingCards.length, maxPage);
 
     try {
-        sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentPage));
+      sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentPage));
     } catch (error) {
-        console.warn('Could not save current page:', error);
+      console.warn("Could not save current page:", error);
     }
 
     if (updateUrl) {
-        updateUrlPage(currentPage, pushState);
+      updateUrlPage(currentPage, pushState);
     }
 
     if (scrollToGrid) {
-        const blogGrid = document.querySelector('.blog-grid');
-
-        if (blogGrid) {
-            blogGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+      const blogGrid = document.querySelector(".blog-grid");
+      if (blogGrid) {
+        blogGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     if (restoreScroll) {
-        const savedScrollY = getSavedScrollY();
-
-        if (savedScrollY !== null) {
-            setTimeout(() => {
-                window.scrollTo({
-                    top: savedScrollY,
-                    behavior: 'auto'
-                });
-            }, 80);
-        }
+      const savedScrollY = getSavedScrollY();
+      if (savedScrollY !== null) {
+        window.setTimeout(() => {
+          window.scrollTo({ top: savedScrollY, behavior: "auto" });
+        }, 80);
+      }
     }
-}
+  }
 
-// Page button clicks
-pageBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        const pageNum = parseInt(btn.textContent, 10);
+  filterTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      filterTabs.forEach((item) => item.classList.remove("active"));
+      tab.classList.add("active");
 
-        if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= maxPage) {
-            showPage(pageNum, {
-                updateUrl: true,
-                pushState: true,
-                scrollToGrid: true
-            });
-        }
+      activeCategory = tab.getAttribute("data-filter") || "all";
+      currentPage = 1;
+
+      renderBlogPosts({
+        page: 1,
+        updateUrl: true,
+        pushState: true,
+        scrollToGrid: false
+      });
     });
-});
+  });
 
-// Previous button
-if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-        if (currentPage > 1) {
-            showPage(currentPage - 1, {
-                updateUrl: true,
-                pushState: true,
-                scrollToGrid: true
-            });
-        }
+  if (searchInput) {
+    searchInput.addEventListener("input", (event) => {
+      searchTerm = normalizeText(event.target.value);
+      currentPage = 1;
+
+      renderBlogPosts({
+        page: 1,
+        updateUrl: true,
+        pushState: false,
+        scrollToGrid: false
+      });
     });
-}
+  }
 
-// Next button
-if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-        if (currentPage < maxPage) {
-            showPage(currentPage + 1, {
-                updateUrl: true,
-                pushState: true,
-                scrollToGrid: true
-            });
-        }
+  pageBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pageNum = parseInt(btn.textContent, 10);
+      if (!Number.isNaN(pageNum)) {
+        renderBlogPosts({
+          page: pageNum,
+          updateUrl: true,
+          pushState: true,
+          scrollToGrid: true
+        });
+      }
     });
-}
+  });
 
-// Save current blog page before opening any blog post
-document.querySelectorAll('.blog-card a[href^="blog-post"], .small-card a[href^="blog-post"]').forEach(link => {
-    link.addEventListener('click', () => {
-        saveBlogListState();
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        renderBlogPosts({
+          page: currentPage - 1,
+          updateUrl: true,
+          pushState: true,
+          scrollToGrid: true
+        });
+      }
     });
-});
+  }
 
-// Save state when leaving page
-window.addEventListener('pagehide', saveBlogListState);
-window.addEventListener('beforeunload', saveBlogListState);
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      const maxPage = getMaxPage(getMatchingCards().length);
+      if (currentPage < maxPage) {
+        renderBlogPosts({
+          page: currentPage + 1,
+          updateUrl: true,
+          pushState: true,
+          scrollToGrid: true
+        });
+      }
+    });
+  }
 
-// Browser back/forward inside blog page query states
-window.addEventListener('popstate', () => {
-    const pageFromUrl = getPageFromUrl() || 1;
+  document
+    .querySelectorAll('.blog-card a[href^="blog-post"], .small-card a[href^="blog-post"]')
+    .forEach((link) => {
+      link.addEventListener("click", saveBlogListState);
+    });
 
-    showPage(pageFromUrl, {
-        updateUrl: false,
+  window.addEventListener("pagehide", saveBlogListState);
+  window.addEventListener("beforeunload", saveBlogListState);
+
+  window.addEventListener("popstate", () => {
+    renderBlogPosts({
+      page: getPageFromUrl(),
+      updateUrl: false,
+      scrollToGrid: true
+    });
+  });
+
+  const subscribeBtn = document.getElementById("subscribeBtn");
+  const newsletterEmail = document.getElementById("newsletterEmail");
+
+  if (subscribeBtn && newsletterEmail) {
+    subscribeBtn.addEventListener("click", () => {
+      const email = newsletterEmail.value.trim();
+
+      if (!email) {
+        alert("Please enter your email address.");
+        return;
+      }
+
+      if (!email.includes("@") || !email.includes(".")) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+
+      alert(`Thank you for subscribing! We'll send updates to ${email}`);
+      newsletterEmail.value = "";
+
+      if (typeof gtag !== "undefined") {
+        gtag("event", "subscribe", {
+          event_category: "engagement",
+          event_label: "Newsletter subscription"
+        });
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.target && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) {
+      return;
+    }
+
+    if (event.key === "ArrowLeft" && currentPage > 1) {
+      renderBlogPosts({
+        page: currentPage - 1,
+        updateUrl: true,
+        pushState: true,
         scrollToGrid: true
-    });
-});
+      });
+    }
 
-// Newsletter subscription
-const subscribeBtn = document.getElementById('subscribeBtn');
-const newsletterEmail = document.getElementById('newsletterEmail');
+    if (event.key === "ArrowRight") {
+      const maxPage = getMaxPage(getMatchingCards().length);
+      if (currentPage < maxPage) {
+        renderBlogPosts({
+          page: currentPage + 1,
+          updateUrl: true,
+          pushState: true,
+          scrollToGrid: true
+        });
+      }
+    }
+  });
 
-if (subscribeBtn) {
-    subscribeBtn.addEventListener('click', () => {
-        const email = newsletterEmail.value.trim();
-        
-        if (!email) {
-            alert('Please enter your email address.');
-            return;
-        }
-        
-        if (!email.includes('@') || !email.includes('.')) {
-            alert('Please enter a valid email address.');
-            return;
-        }
-        
-        alert(`Thank you for subscribing! We'll send updates to ${email}`);
-        newsletterEmail.value = '';
-        
-        if (typeof gtag !== 'undefined') {
-            gtag('event', 'subscribe', {
-                event_category: 'engagement',
-                event_label: 'Newsletter subscription'
-            });
-        }
-    });
-}
+  const footerYear = document.querySelector(".footer-bottom p");
+  if (footerYear) {
+    const year = new Date().getFullYear();
+    footerYear.innerHTML = footerYear.innerHTML.replace("2026", year);
+  }
 
-// Initialize correct page
-const initialPage = getInitialPage();
+  blogCards.forEach((card) => {
+    card.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+  });
 
-showPage(initialPage, {
+  const urlPage = getPageFromUrl();
+  const savedPage = shouldRestoreSavedState() ? getSavedPage() : null;
+  const initialPage = savedPage || urlPage || 1;
+
+  renderBlogPosts({
+    page: initialPage,
     updateUrl: true,
     pushState: false,
     restoreScroll: shouldRestoreSavedState()
-});
+  });
 
-// Add animation on scroll
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
+  if (typeof gtag !== "undefined") {
+    gtag("event", "page_view", {
+      page_title: "Blog - BG Remover Kit",
+      page_location: window.location.href
     });
-}, observerOptions);
+  }
 
-// Observe blog cards
-blogCards.forEach(card => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(30px)';
-    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-    observer.observe(card);
+  console.log(`✅ BG Remover Kit blog loaded. Total posts: ${blogCards.length}`);
 });
-
-// Observe small cards
-const smallCards = document.querySelectorAll('.small-card');
-
-smallCards.forEach(card => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(20px)';
-    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-    observer.observe(card);
-});
-
-// Update total posts count in console
-console.log(`Total blog posts: ${totalPosts}`);
-console.log(`Total pages: ${maxPage}`);
-
-// Add keyboard navigation for pagination
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' && currentPage > 1) {
-        showPage(currentPage - 1, {
-            updateUrl: true,
-            pushState: true,
-            scrollToGrid: true
-        });
-    }
-
-    if (e.key === 'ArrowRight' && currentPage < maxPage) {
-        showPage(currentPage + 1, {
-            updateUrl: true,
-            pushState: true,
-            scrollToGrid: true
-        });
-    }
-});
-
-// Track page view for analytics
-if (typeof gtag !== 'undefined') {
-    gtag('event', 'page_view', {
-        page_title: 'Blog - BG Remover',
-        page_location: window.location.href
-    });
-}
-
-// Add current year to footer
-const footerYear = document.querySelector('.footer-bottom p');
-
-if (footerYear) {
-    const year = new Date().getFullYear();
-    footerYear.innerHTML = footerYear.innerHTML.replace('2026', year);
-}

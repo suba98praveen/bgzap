@@ -88,7 +88,7 @@ document.addEventListener('keydown', (e) => {
 // Track page view for analytics
 if (typeof gtag !== 'undefined') {
   gtag('event', 'page_view', {
-    page_title: 'Privacy Policy - BG Remover',
+    page_title: 'Privacy Policy - BG Remover Kit',
     page_location: window.location.href
   });
 }
