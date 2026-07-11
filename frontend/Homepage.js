@@ -50,6 +50,8 @@ let isRemovingBackground = false;
 let processingTimer = null;
 let processingStartedAt = 0;
 let fakeProgress = 0;
+let activeProcessingController = null;
+let activeProcessingType = "";
 
 function formatElapsed(ms) {
   const totalSeconds = Math.floor(ms / 1000);
@@ -80,6 +82,10 @@ function ensureProcessingOverlay() {
         <span id="processingPercent">0%</span>
         <span id="processingElapsed">00:00</span>
       </div>
+
+      <button id="processingCancelBtn" class="processing-cancel-btn" type="button">
+        Cancel
+      </button>
     </div>
   `;
 
@@ -160,15 +166,90 @@ function ensureProcessingOverlay() {
       color: #cbd5e1;
       font-size: 12px;
     }
+
+    .processing-cancel-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      border-radius: 12px;
+      background: rgba(255, 107, 107, 0.12);
+      color: #ffb4b4;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .processing-cancel-btn:hover {
+      background: rgba(255, 107, 107, 0.22);
+      border-color: rgba(255, 107, 107, 0.75);
+      color: #ffffff;
+    }
+
+    .processing-cancel-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
   `;
 
   document.head.appendChild(style);
   document.body.appendChild(overlay);
 
+  const cancelBtn = overlay.querySelector("#processingCancelBtn");
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", cancelActiveProcessing);
+  }
+
   return overlay;
 }
 
-function showProcessingOverlay(title, subtitle) {
+
+function cancelActiveProcessing() {
+  if (!activeProcessingController) {
+    hideProcessingOverlay();
+    showNotification("Processing cancelled.");
+    return;
+  }
+
+  try {
+    activeProcessingController.abort();
+  } catch (e) {
+    console.warn("Abort failed", e);
+  }
+
+  activeProcessingController = null;
+  activeProcessingType = "";
+
+  isRemovingBackground = false;
+  isUpscaling = false;
+  setAiButtonsDisabled(false);
+  hideProcessingOverlay("Processing cancelled.");
+}
+
+function createProcessingController(type) {
+  if (activeProcessingController) {
+    try {
+      activeProcessingController.abort();
+    } catch (e) {
+      console.warn("Previous abort failed", e);
+    }
+  }
+
+  activeProcessingController = new AbortController();
+  activeProcessingType = type || "processing";
+
+  return activeProcessingController;
+}
+
+function clearProcessingController(controller) {
+  if (!controller || controller === activeProcessingController) {
+    activeProcessingController = null;
+    activeProcessingType = "";
+  }
+}
+
+function showProcessingOverlay(title, subtitle, cancelLabel = "Cancel") {
   const overlay = ensureProcessingOverlay();
 
   const titleEl = document.getElementById("processingTitle");
@@ -176,9 +257,14 @@ function showProcessingOverlay(title, subtitle) {
   const percentEl = document.getElementById("processingPercent");
   const elapsedEl = document.getElementById("processingElapsed");
   const barEl = document.getElementById("processingProgressBar");
+  const cancelBtn = document.getElementById("processingCancelBtn");
 
   if (titleEl) titleEl.textContent = title || "Processing...";
   if (subtitleEl) subtitleEl.textContent = subtitle || "Please wait until complete";
+  if (cancelBtn) {
+    cancelBtn.textContent = cancelLabel || "Cancel";
+    cancelBtn.disabled = false;
+  }
 
   processingStartedAt = Date.now();
   fakeProgress = 3;
@@ -228,14 +314,14 @@ function setAiButtonsDisabled(disabled) {
 
 function getUpscaleWaitMessage(factor) {
   if (factor >= 4) {
-    return "4x upscaling is CPU-heavy and may take longer. If another image is processing, yours will wait in queue.";
+    return "4x upscaling is CPU-heavy and may take longer on this server. Please wait or tap cancel to stop the request.";
   }
 
   if (factor >= 2) {
-    return "2x upscaling can take a little longer. If another image is processing, yours will wait in queue.";
+    return "2x upscaling can take a little longer. Please wait or tap cancel to stop the request.";
   }
 
-  return "Please wait. If another image is processing, yours will wait in queue.";
+  return "Please wait until processing is complete.";
 }
 
 function hideProcessingOverlay(successMessage) {
@@ -1126,6 +1212,14 @@ function hideProcessingOverlay(successMessage) {
     if (!clickedInsideOptions && !clickedUpscaleBtn) closeUpscaleOptions();
   });
 
+  on($("upscaleCancel"), "click", e => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    closeUpscaleOptions();
+  });
+
   document.querySelectorAll("#upscaleOptions .upscale-option").forEach(btn => {
     btn.addEventListener("click", e => {
       e.preventDefault();
@@ -1198,13 +1292,13 @@ function hideProcessingOverlay(successMessage) {
   }
 
   async function processImageWithBackend(src, options = {}) {
-    const { removeBg = false, upscale = 1, imageType = "auto" } = options;
+    const { removeBg = false, upscale = 1, imageType = "auto", signal = null } = options;
 
     if (!src) {
       throw new Error("Missing image source");
     }
 
-    const sourceResponse = await fetch(src);
+    const sourceResponse = await fetch(src, signal ? { signal } : undefined);
 
     if (!sourceResponse.ok) {
       throw new Error("Could not read selected image");
@@ -1220,7 +1314,8 @@ function hideProcessingOverlay(successMessage) {
 
     const response = await fetch(`${API_URL}/process-image`, {
       method: "POST",
-      body: formData
+      body: formData,
+      signal
     });
 
     if (!response.ok) {
@@ -1344,10 +1439,12 @@ function hideProcessingOverlay(successMessage) {
 
   isUpscaling = true;
   setAiButtonsDisabled(true);
+  const controller = createProcessingController("upscale");
 
   showProcessingOverlay(
     `AI Upscaling ${factor}x...`,
-    getUpscaleWaitMessage(factor)
+    getUpscaleWaitMessage(factor),
+    "Cancel Upscale"
   );
 
   try {
@@ -1375,7 +1472,8 @@ function hideProcessingOverlay(successMessage) {
     const newSrc = await processImageWithBackend(currentSrc, {
       removeBg: false,
       upscale: factor,
-      imageType: "auto"
+      imageType: "auto",
+      signal: controller.signal
     });
 
     let newRestoreSrc = newSrc;
@@ -1385,7 +1483,8 @@ function hideProcessingOverlay(successMessage) {
         newRestoreSrc = await processImageWithBackend(restoreSrc, {
           removeBg: false,
           upscale: factor,
-          imageType: "auto"
+          imageType: "auto",
+          signal: controller.signal
         });
       } catch (e) {
         console.warn("Restore source upscale failed", e);
@@ -1406,9 +1505,14 @@ function hideProcessingOverlay(successMessage) {
 
     hideProcessingOverlay();
 
-    const message = e && e.message ? e.message : "Upscale failed";
-    showNotification(`❌ ${message.slice(0, 180)}`);
+    if (e && e.name === "AbortError") {
+      showNotification("Upscale cancelled.");
+    } else {
+      const message = e && e.message ? e.message : "Upscale failed";
+      showNotification(`❌ ${message.slice(0, 180)}`);
+    }
   } finally {
+    clearProcessingController(controller);
     isUpscaling = false;
     setAiButtonsDisabled(false);
   }
@@ -1416,7 +1520,7 @@ function hideProcessingOverlay(successMessage) {
 
   on($("removeBgBtn"), "click", async () => {
     if (isRemovingBackground || isUpscaling) {
-      showNotification("⏳ Another AI process is already running. Please wait...");
+      showNotification("⏳ Processing is already running in this tab. Please wait...");
       return;
     }
 
@@ -1429,10 +1533,12 @@ function hideProcessingOverlay(successMessage) {
 
     isRemovingBackground = true;
     setAiButtonsDisabled(true);
+    const controller = createProcessingController("remove-bg");
 
     showProcessingOverlay(
       "Removing background...",
-      "AI is removing the background. If another image is processing, yours will wait in queue."
+      "AI is removing the background. Please wait or tap cancel to stop this request.",
+      "Cancel Remove BG"
     );
 
     try {
@@ -1453,7 +1559,8 @@ function hideProcessingOverlay(successMessage) {
       const newSrc = await processImageWithBackend(currentSrc, {
         removeBg: true,
         upscale: 1,
-        imageType: "auto"
+        imageType: "auto",
+        signal: controller.signal
       });
 
       const newImg = await replaceImageOnCanvas(
@@ -1480,9 +1587,14 @@ function hideProcessingOverlay(successMessage) {
       console.error(err);
       hideProcessingOverlay();
 
-      const message = err && err.message ? err.message : "Failed. Backend running?";
-      showNotification(`❌ ${message.slice(0, 180)}`);
+      if (err && err.name === "AbortError") {
+        showNotification("Background removal cancelled.");
+      } else {
+        const message = err && err.message ? err.message : "Failed. Backend running?";
+        showNotification(`❌ ${message.slice(0, 180)}`);
+      }
     } finally {
+      clearProcessingController(controller);
       isRemovingBackground = false;
       setAiButtonsDisabled(false);
     }
