@@ -45,6 +45,7 @@
 let rasterDrawLayer = null;
 
 let isUpscaling = false;
+let isRemovingBackground = false;
 
 let processingTimer = null;
 let processingStartedAt = 0;
@@ -203,6 +204,38 @@ function showProcessingOverlay(title, subtitle) {
     if (elapsedEl) elapsedEl.textContent = formatElapsed(elapsed);
     if (barEl) barEl.style.width = `${fakeProgress}%`;
   }, 1000);
+}
+
+
+function setAiButtonsDisabled(disabled) {
+  const removeBtn = $("removeBgBtn");
+  const upscaleImageBtn = $("upscaleImageBtn");
+  const uploadBtn = $("uploadImageBtn");
+
+  [removeBtn, upscaleImageBtn, uploadBtn].forEach(btn => {
+    if (!btn) return;
+    btn.disabled = disabled;
+    btn.style.opacity = disabled ? "0.55" : "";
+    btn.style.cursor = disabled ? "not-allowed" : "";
+  });
+
+  document.querySelectorAll("#upscaleOptions .upscale-option").forEach(btn => {
+    btn.disabled = disabled;
+    btn.style.opacity = disabled ? "0.55" : "";
+    btn.style.cursor = disabled ? "not-allowed" : "";
+  });
+}
+
+function getUpscaleWaitMessage(factor) {
+  if (factor >= 4) {
+    return "4x upscaling is CPU-heavy and may take longer. If another image is processing, yours will wait in queue.";
+  }
+
+  if (factor >= 2) {
+    return "2x upscaling can take a little longer. If another image is processing, yours will wait in queue.";
+  }
+
+  return "Please wait. If another image is processing, yours will wait in queue.";
 }
 
 function hideProcessingOverlay(successMessage) {
@@ -1310,10 +1343,11 @@ function hideProcessingOverlay(successMessage) {
   }
 
   isUpscaling = true;
+  setAiButtonsDisabled(true);
 
   showProcessingOverlay(
     `AI Upscaling ${factor}x...`,
-    "This can take some time. Please keep this window open."
+    getUpscaleWaitMessage(factor)
   );
 
   try {
@@ -1376,10 +1410,16 @@ function hideProcessingOverlay(successMessage) {
     showNotification(`❌ ${message.slice(0, 180)}`);
   } finally {
     isUpscaling = false;
+    setAiButtonsDisabled(false);
   }
 }
 
-  on($("removeBgBtn"), "click", () => {
+  on($("removeBgBtn"), "click", async () => {
+    if (isRemovingBackground || isUpscaling) {
+      showNotification("⏳ Another AI process is already running. Please wait...");
+      return;
+    }
+
     const obj = getPreferredImg();
 
     if (!obj) {
@@ -1387,93 +1427,65 @@ function hideProcessingOverlay(successMessage) {
       return;
     }
 
-    canvas.setActiveObject(obj);
+    isRemovingBackground = true;
+    setAiButtonsDisabled(true);
 
-    const originalSrc =
-      obj.restoreSource ||
-      obj.sourceSrc ||
-      obj._restoreSource ||
-      obj._sourceSrc ||
-      (obj.getSrc ? obj.getSrc() : null) ||
-      obj.toDataURL();
+    showProcessingOverlay(
+      "Removing background...",
+      "AI is removing the background. If another image is processing, yours will wait in queue."
+    );
 
-    const currentSrc = obj.toDataURL({ format: "png" });
-    const formData = new FormData();
+    try {
+      canvas.setActiveObject(obj);
+      lastSelectedImg = obj;
+      canvas.requestRenderAll();
 
-    fetch(currentSrc)
-      .then(res => res.blob())
-      .then(blob => {
-        formData.append("file", blob, "image.png");
-        formData.append("remove_bg", "true");
-        formData.append("upscale", "1");
+      const originalSrc =
+        obj.restoreSource ||
+        obj.sourceSrc ||
+        obj._restoreSource ||
+        obj._sourceSrc ||
+        (obj.getSrc ? obj.getSrc() : null) ||
+        obj.toDataURL();
 
-        showNotification("⏳ Removing background...");
+      const currentSrc = getImageObjectDataURL(obj) || obj.toDataURL({ format: "png" });
 
-        return fetch(`${API_URL}/process-image`, {
-          method: "POST",
-          body: formData
-        });
-      })
-      .then(res => {
-        if (!res.ok) throw new Error("Failed");
-        return res.blob();
-      })
-      .then(blob => {
-        const url = URL.createObjectURL(blob);
-
-        const oldProps = {
-          left: obj.left,
-          top: obj.top,
-          scaleX: obj.scaleX,
-          scaleY: obj.scaleY,
-          angle: obj.angle,
-          flipX: obj.flipX,
-          flipY: obj.flipY,
-          opacity: obj.opacity,
-          selectable: true,
-          evented: true,
-          objectCaching: false,
-          lockScalingFlip: true,
-          name: obj.name || "Image"
-        };
-
-        canvas.remove(obj);
-
-        fabric.Image.fromURL(
-          url,
-          newImg => {
-            newImg.set(oldProps);
-
-            newImg.set({
-              shadow: new fabric.Shadow({
-                color: "rgba(0,0,0,0.15)",
-                blur: 8,
-                offsetX: 0,
-                offsetY: 4
-              })
-            });
-
-            normalizeImgMeta(newImg, url, originalSrc);
-
-            canvas.add(newImg);
-            canvas.setActiveObject(newImg);
-            lastSelectedImg = newImg;
-
-            canvas.renderAll();
-
-            saveHistory();
-            updateLayerList();
-            updateProperties();
-
-            showNotification("✅ Background removed. Use Manual BG Edit to refine.");
-          },
-          { crossOrigin: "anonymous" }
-        );
-      })
-      .catch(err => {
-        console.error(err);
-        showNotification("❌ Failed. Backend running?");
+      const newSrc = await processImageWithBackend(currentSrc, {
+        removeBg: true,
+        upscale: 1,
+        imageType: "auto"
       });
+
+      const newImg = await replaceImageOnCanvas(
+        obj,
+        newSrc,
+        originalSrc,
+        null
+      );
+
+      newImg.set({
+        shadow: new fabric.Shadow({
+          color: "rgba(0,0,0,0.15)",
+          blur: 8,
+          offsetX: 0,
+          offsetY: 4
+        })
+      });
+
+      newImg.setCoords();
+      canvas.requestRenderAll();
+
+      hideProcessingOverlay("✅ Background removed. Use Manual BG Edit to refine.");
+    } catch (err) {
+      console.error(err);
+      hideProcessingOverlay();
+
+      const message = err && err.message ? err.message : "Failed. Backend running?";
+      showNotification(`❌ ${message.slice(0, 180)}`);
+    } finally {
+      isRemovingBackground = false;
+      setAiButtonsDisabled(false);
+    }
   });
 
   function createEditCanvas(img) {

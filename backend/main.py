@@ -1,4 +1,5 @@
 import warnings
+import asyncio
 warnings.filterwarnings("ignore")
 
 from io import BytesIO
@@ -103,6 +104,10 @@ class ContactRequest(BaseModel):
 
 # Lazy-loaded AI model cache
 _ai_lock = threading.Lock()
+
+# Queue/lock for heavy AI processing.
+# This prevents multiple users from running CPU-heavy remove/upscale jobs at the same time.
+_process_lock = asyncio.Lock()
 bg_upsampler = None
 face_enhancer = None
 
@@ -493,33 +498,41 @@ async def process_image(
                 status_code=400,
             )
 
-        print("\n========================================")
+        # Read upload before entering the heavy AI queue.
+        image_bytes = await file.read()
+
+        print()
+        print("========================================")
+        print("Queue status: waiting for AI processing lock...")
         print(f"Processing image: {file.filename}")
         print(f"Remove BG: {remove_bg}, Upscale: {upscale}x, Type: {image_type}")
 
-        image_bytes = await file.read()
+        # Only one heavy AI job runs at a time.
+        # Other requests wait here instead of overloading the 2-core CPU VPS.
+        async with _process_lock:
+            print("Queue status: processing started")
 
-        if remove_bg:
-            print("Removing background...")
-            image_bytes = remove(image_bytes, session=session)
+            if remove_bg:
+                print("Removing background...")
+                image_bytes = remove(image_bytes, session=session)
 
-        image = Image.open(BytesIO(image_bytes)).convert("RGBA")
+            image = Image.open(BytesIO(image_bytes)).convert("RGBA")
 
-        if upscale > 1:
-            image = ai_upscale_pil(image, upscale, image_type=image_type)
-        else:
-            image = image.convert("RGBA")
+            if upscale > 1:
+                image = ai_upscale_pil(image, upscale, image_type=image_type)
+            else:
+                image = image.convert("RGBA")
 
-        output_buffer = BytesIO()
-        image.save(output_buffer, format="PNG", optimize=True)
-        output_buffer.seek(0)
+            output_buffer = BytesIO()
+            image.save(output_buffer, format="PNG", optimize=True)
+            output_buffer.seek(0)
 
-        print(f"Processing complete! Output size: {image.width}x{image.height}")
+            print(f"Processing complete! Output size: {image.width}x{image.height}")
 
-        return Response(
-            content=output_buffer.getvalue(),
-            media_type="image/png",
-        )
+            return Response(
+                content=output_buffer.getvalue(),
+                media_type="image/png",
+            )
 
     except Exception as error:
         print("ERROR:", str(error))

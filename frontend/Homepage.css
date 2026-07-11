@@ -1152,3 +1152,17 @@ body {
     font-size: 12px;
   }
 }
+
+
+/* ========== AI QUEUE / LOADING UX UPDATE ========== */
+.upscale-speed-note {
+  margin: 5px 2px 0;
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+button:disabled {
+  pointer-events: none;
+}
+
