@@ -12,6 +12,15 @@
 
   const API_URL = "";
 
+  function trackEvent(eventName, params = {}) {
+    if (typeof window.gtag !== "function") return;
+
+    window.gtag("event", eventName, {
+      app_name: "BG Remover Kit",
+      ...params
+    });
+  }
+
   const canvas = new fabric.Canvas("editCanvas", {
     backgroundColor: "#ffffff",
     preserveObjectStacking: true,
@@ -1128,6 +1137,8 @@ function hideProcessingOverlay(successMessage) {
   }
 
   on($("uploadImageBtn"), "click", () => {
+    trackEvent("upload_image_click");
+
     if ($("fileInput")) $("fileInput").click();
   });
 
@@ -1136,9 +1147,14 @@ function hideProcessingOverlay(successMessage) {
 
     if (!files || !files.length) return;
 
-    Array.from(files).forEach(file => {
-      if (!file.type.startsWith("image/")) return;
+    const imageFiles = Array.from(files).filter(file => file.type.startsWith("image/"));
 
+    trackEvent("upload_image_selected", {
+      file_count: files.length,
+      image_count: imageFiles.length
+    });
+
+    imageFiles.forEach(file => {
       const reader = new FileReader();
       reader.onload = ev => addImageFromSrc(ev.target.result);
       reader.readAsDataURL(file);
@@ -1437,6 +1453,10 @@ function hideProcessingOverlay(successMessage) {
     return;
   }
 
+  trackEvent("upscale_click", {
+    upscale_factor: factor
+  });
+
   isUpscaling = true;
   setAiButtonsDisabled(true);
   const controller = createProcessingController("upscale");
@@ -1499,6 +1519,10 @@ function hideProcessingOverlay(successMessage) {
       null
     );
 
+    trackEvent("upscale_success", {
+      upscale_factor: factor
+    });
+
     hideProcessingOverlay(`✅ AI image upscaled ${factor}x successfully!`);
   } catch (e) {
     console.error(e);
@@ -1518,6 +1542,13 @@ function hideProcessingOverlay(successMessage) {
   }
 }
 
+
+  on($("removePersonBgBtn"), "click", () => {
+    trackEvent("remove_person_bg_click", {
+      bg_mode: "person"
+    });
+  });
+
   on($("removeBgBtn"), "click", async () => {
     if (isRemovingBackground || isUpscaling) {
       showNotification("⏳ Processing is already running in this tab. Please wait...");
@@ -1530,6 +1561,10 @@ function hideProcessingOverlay(successMessage) {
       showNotification("Please select an image first.");
       return;
     }
+
+    trackEvent("remove_bg_click", {
+      bg_mode: "normal"
+    });
 
     isRemovingBackground = true;
     setAiButtonsDisabled(true);
@@ -1581,6 +1616,10 @@ function hideProcessingOverlay(successMessage) {
 
       newImg.setCoords();
       canvas.requestRenderAll();
+
+      trackEvent("remove_bg_success", {
+        bg_mode: "normal"
+      });
 
       hideProcessingOverlay("✅ Background removed. Use Manual BG Edit to refine.");
     } catch (err) {
@@ -3624,6 +3663,12 @@ function hideProcessingOverlay(successMessage) {
     const upscale = $("downloadUpscale")
       ? parseInt($("downloadUpscale").value, 10) || 1
       : 1;
+
+    trackEvent("download_click", {
+      format,
+      upscale,
+      transparent
+    });
 
     const currentBg = canvas.backgroundColor;
 
