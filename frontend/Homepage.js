@@ -82,6 +82,9 @@ function ensureProcessingOverlay() {
       <div class="processing-spinner"></div>
       <h3 id="processingTitle">Processing...</h3>
       <p id="processingSubtitle">Please wait</p>
+      <p id="processingWindowNote" class="processing-window-note">
+        Please do not close this window. Stay on this page until processing finishes.
+      </p>
 
       <div class="processing-progress-wrap">
         <div id="processingProgressBar" class="processing-progress-bar"></div>
@@ -89,7 +92,6 @@ function ensureProcessingOverlay() {
 
       <div class="processing-meta">
         <span id="processingPercent">0%</span>
-        <span id="processingElapsed">00:00</span>
       </div>
 
       <button id="processingCancelBtn" class="processing-cancel-btn" type="button">
@@ -149,7 +151,18 @@ function ensureProcessingOverlay() {
     .processing-card p {
       color: #94a3b8;
       font-size: 13px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
+    }
+
+    .processing-window-note {
+      margin: -2px 0 18px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(108, 90, 255, 0.12);
+      color: #d9d6ff !important;
+      font-size: 12px !important;
+      line-height: 1.45;
+      border: 1px solid rgba(108, 90, 255, 0.25);
     }
 
     .processing-progress-wrap {
@@ -171,7 +184,7 @@ function ensureProcessingOverlay() {
 
     .processing-meta {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       color: #cbd5e1;
       font-size: 12px;
     }
@@ -258,18 +271,19 @@ function clearProcessingController(controller) {
   }
 }
 
-function showProcessingOverlay(title, subtitle, cancelLabel = "Cancel") {
+function showProcessingOverlay(title, subtitle, cancelLabel = "Cancel", windowNote = "Please do not close this window. Stay on this page until processing finishes.") {
   const overlay = ensureProcessingOverlay();
 
   const titleEl = document.getElementById("processingTitle");
   const subtitleEl = document.getElementById("processingSubtitle");
   const percentEl = document.getElementById("processingPercent");
-  const elapsedEl = document.getElementById("processingElapsed");
   const barEl = document.getElementById("processingProgressBar");
   const cancelBtn = document.getElementById("processingCancelBtn");
+  const windowNoteEl = document.getElementById("processingWindowNote");
 
   if (titleEl) titleEl.textContent = title || "Processing...";
   if (subtitleEl) subtitleEl.textContent = subtitle || "Please wait until complete";
+  if (windowNoteEl) windowNoteEl.textContent = windowNote;
   if (cancelBtn) {
     cancelBtn.textContent = cancelLabel || "Cancel";
     cancelBtn.disabled = false;
@@ -279,7 +293,6 @@ function showProcessingOverlay(title, subtitle, cancelLabel = "Cancel") {
   fakeProgress = 3;
 
   if (percentEl) percentEl.textContent = "3%";
-  if (elapsedEl) elapsedEl.textContent = "00:00";
   if (barEl) barEl.style.width = "3%";
 
   overlay.classList.add("active");
@@ -296,7 +309,6 @@ function showProcessingOverlay(title, subtitle, cancelLabel = "Cancel") {
     }
 
     if (percentEl) percentEl.textContent = `${fakeProgress}%`;
-    if (elapsedEl) elapsedEl.textContent = formatElapsed(elapsed);
     if (barEl) barEl.style.width = `${fakeProgress}%`;
   }, 1000);
 }
@@ -1464,7 +1476,8 @@ function hideProcessingOverlay(successMessage) {
   showProcessingOverlay(
     `AI Upscaling ${factor}x...`,
     getUpscaleWaitMessage(factor),
-    "Cancel Upscale"
+    "Cancel Upscale",
+    "Please do not close this window. Stay on this page until the image upscale finishes."
   );
 
   try {
@@ -1573,7 +1586,8 @@ function hideProcessingOverlay(successMessage) {
     showProcessingOverlay(
       "Removing background...",
       "AI is removing the background. Please wait or tap cancel to stop this request.",
-      "Cancel Remove BG"
+      "Cancel Remove BG",
+      "Please do not close this window. Stay on this page until the background removal finishes."
     );
 
     try {
