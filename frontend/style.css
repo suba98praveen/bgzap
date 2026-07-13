@@ -1029,3 +1029,87 @@ body {
     padding: 12px;
   }
 }
+
+
+/* ========== HERO TRUSTED TEXT OVERLAP FIX ========== */
+.hero {
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr);
+}
+
+.hero-left,
+.hero-right {
+  min-width: 0;
+}
+
+.trusted {
+  max-width: 620px;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.trusted .avatars {
+  flex: 0 0 auto;
+  padding-left: 8px;
+}
+
+.trusted-text {
+  min-width: 0;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trusted-text .stars {
+  line-height: 1;
+  margin-bottom: 0;
+  letter-spacing: 1px;
+}
+
+.trusted-text span {
+  display: block;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the demo card inside its own column */
+.comparison-card {
+  max-width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .trusted {
+    max-width: 100%;
+  }
+
+  .trusted-text {
+    max-width: 680px;
+  }
+}
+
+@media (max-width: 768px) {
+  .trusted {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .trusted .avatars {
+    padding-left: 0;
+  }
+
+  .trusted-text {
+    align-items: center;
+  }
+
+  .trusted-text span {
+    max-width: 100%;
+  }
+}
+
