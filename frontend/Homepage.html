@@ -173,7 +173,7 @@
         <div class="bg-color-inline" style="display:flex;gap:4px;align-items:center;padding:2px 0;">
           <button class="tool-btn" id="bgColorPicker" type="button"><i class="fa-solid fa-palette"></i><span>Color</span></button>
           <input type="color" id="bgColorInput" value="#ffffff" style="width:28px;height:28px;border:none;background:transparent;cursor:pointer;" />
-          <button class="tool-btn small" id="bgColorApplyBtn"><i class="fa-solid fa-check"></i></button>
+          <button class="tool-btn small apply-mini-btn" id="bgColorApplyBtn"><span>Apply</span></button>
         </div>
         <button class="tool-btn" id="bgGradient"><i class="fa-solid fa-fill-drip"></i><span>Gradient</span></button>
         <button class="tool-btn" id="bgImageBtn"><i class="fa-solid fa-image"></i><span>Image / Crop</span></button>
@@ -186,7 +186,7 @@
           <input type="number" id="canvasWidth" value="800" min="200" max="2000" step="10" />
           <span>×</span>
           <input type="number" id="canvasHeight" value="500" min="200" max="2000" step="10" />
-          <button class="tool-btn small" id="applySizeBtn"><i class="fa-solid fa-check"></i></button>
+          <button class="tool-btn small apply-mini-btn" id="applySizeBtn"><span>Apply</span></button>
         </div>
       </div>
     </aside>
@@ -209,6 +209,15 @@
 
     <!-- RIGHT PANEL -->
     <aside class="right-panel">
+      <div class="prop-group">
+        <div class="prop-title">Text (selected)</div>
+        <div class="prop-row"><label>Font</label><select id="fontFamily"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="Courier New">Courier</option><option value="Verdana">Verdana</option></select></div>
+        <div class="prop-row"><label>Size</label><input type="number" id="fontSize" value="32" step="1" /></div>
+        <div class="prop-row"><label>Color</label><input type="color" id="fontColor" value="#000000" /></div>
+        <div class="prop-row"><button class="action-btn" id="boldBtn"><i class="fa-solid fa-bold"></i></button><button class="action-btn" id="italicBtn"><i class="fa-solid fa-italic"></i></button><button class="action-btn" id="underlineBtn"><i class="fa-solid fa-underline"></i></button></div>
+      </div>
+
+
       <div class="prop-group">
         <div class="prop-title">Transform</div>
         <div class="prop-row"><label>X</label><input type="number" id="posX" value="0" step="1" /></div>
@@ -242,14 +251,6 @@
         <div class="prop-row"><label>Contrast</label><input type="range" id="contrast" min="-1" max="1" step="0.01" value="0" /></div>
         <div class="prop-row"><label>Saturate</label><input type="range" id="saturation" min="0" max="2" step="0.01" value="1" /></div>
         <div class="prop-row"><button class="action-btn" id="applyAdjustBtn">Apply Adjust</button></div>
-      </div>
-
-      <div class="prop-group">
-        <div class="prop-title">Text (selected)</div>
-        <div class="prop-row"><label>Font</label><select id="fontFamily"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="Courier New">Courier</option><option value="Verdana">Verdana</option></select></div>
-        <div class="prop-row"><label>Size</label><input type="number" id="fontSize" value="32" step="1" /></div>
-        <div class="prop-row"><label>Color</label><input type="color" id="fontColor" value="#000000" /></div>
-        <div class="prop-row"><button class="action-btn" id="boldBtn"><i class="fa-solid fa-bold"></i></button><button class="action-btn" id="italicBtn"><i class="fa-solid fa-italic"></i></button><button class="action-btn" id="underlineBtn"><i class="fa-solid fa-underline"></i></button></div>
       </div>
 
       <div class="prop-group">

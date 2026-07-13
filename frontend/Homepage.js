@@ -2657,12 +2657,85 @@ function hideProcessingOverlay(successMessage) {
     );
   }
 
-  function refitBg(mode) {
-    const active = canvas.getActiveObject();
-    const img = isBgObj(active) ? active : getBgObj();
+  function setSelectedImageAsBackground(mode = "fit", showMsg = true) {
+    const img = getPreferredImg();
 
     if (!img) {
-      showNotification("Add a BG image first.");
+      return null;
+    }
+
+    const existing = getBgObj();
+
+    if (existing && existing !== img) canvas.remove(existing);
+
+    img.set({
+      id: "bg-" + Date.now(),
+      name: "Background Image",
+      isBackgroundImage: true,
+      selectable: true,
+      evented: true,
+      hasControls: true,
+      hasBorders: true,
+      lockScalingFlip: true,
+      objectCaching: false
+    });
+
+    lastBgMode = mode;
+
+    if ($("bgImageMode")) $("bgImageMode").value = mode;
+
+    applyBgMode(img, mode);
+
+    canvas.sendToBack(img);
+    canvas.setActiveObject(img);
+
+    lastSelectedImg = img;
+
+    canvas.renderAll();
+
+    saveHistory();
+    updateLayerList();
+    updateProperties();
+
+    if (showMsg) showNotification("✅ Selected image set as background. Use Fit / Fill-Crop / Stretch to adjust.");
+
+    return img;
+  }
+
+  function openBackgroundImageUpload() {
+    const input = document.createElement("input");
+
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = e => {
+      const file = e.target.files[0];
+
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = ev => {
+        const mode = $("bgImageMode") ? $("bgImageMode").value : "fit";
+        addBgImageFromSrc(ev.target.result, mode);
+      };
+
+      reader.readAsDataURL(file);
+    };
+
+    input.click();
+  }
+
+  function refitBg(mode) {
+    const active = canvas.getActiveObject();
+    let img = isBgObj(active) ? active : getBgObj();
+
+    if (!img) {
+      img = setSelectedImageAsBackground(mode, false);
+    }
+
+    if (!img) {
+      showNotification("Select an image first, then use Image / Crop.");
       return;
     }
 
@@ -2687,27 +2760,12 @@ function hideProcessingOverlay(successMessage) {
   }
 
   on($("bgImageBtn"), "click", () => {
-    const input = document.createElement("input");
+    const mode = $("bgImageMode") ? $("bgImageMode").value : "fit";
+    const selectedBg = setSelectedImageAsBackground(mode, true);
 
-    input.type = "file";
-    input.accept = "image/*";
-
-    input.onchange = e => {
-      const file = e.target.files[0];
-
-      if (!file) return;
-
-      const reader = new FileReader();
-
-      reader.onload = ev => {
-        const mode = $("bgImageMode") ? $("bgImageMode").value : "fit";
-        addBgImageFromSrc(ev.target.result, mode);
-      };
-
-      reader.readAsDataURL(file);
-    };
-
-    input.click();
+    if (!selectedBg) {
+      openBackgroundImageUpload();
+    }
   });
 
   on($("bgImageMode"), "change", function () {
@@ -2719,47 +2777,12 @@ function hideProcessingOverlay(successMessage) {
   on($("bgImageStretchBtn"), "click", () => refitBg("stretch"));
 
   on($("bgSetSelectedBtn"), "click", () => {
-    const img = getPreferredImg();
+    const mode = $("bgImageMode") ? $("bgImageMode").value : "fit";
+    const img = setSelectedImageAsBackground(mode, true);
 
     if (!img) {
       showNotification("Select an image first.");
-      return;
     }
-
-    const existing = getBgObj();
-
-    if (existing && existing !== img) canvas.remove(existing);
-
-    img.set({
-      id: "bg-" + Date.now(),
-      name: "Background Image",
-      isBackgroundImage: true,
-      selectable: true,
-      evented: true,
-      hasControls: true,
-      hasBorders: true,
-      lockScalingFlip: true,
-      objectCaching: false
-    });
-
-    const mode = $("bgImageMode") ? $("bgImageMode").value : "fit";
-
-    lastBgMode = mode;
-
-    applyBgMode(img, mode);
-
-    canvas.sendToBack(img);
-    canvas.setActiveObject(img);
-
-    lastSelectedImg = img;
-
-    canvas.renderAll();
-
-    saveHistory();
-    updateLayerList();
-    updateProperties();
-
-    showNotification("✅ Selected image set as BG");
   });
 
   on($("lockBgBtn"), "click", () => {
