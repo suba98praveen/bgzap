@@ -1219,3 +1219,29 @@ button:disabled {
   color: inherit;
 }
 
+
+/* ========== IMAGE CROP TOOL FIX ========== */
+.crop-tool-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.crop-tool-buttons .action-btn {
+  flex: 1 1 90px;
+  min-height: 30px;
+  justify-content: center;
+}
+
+.action-btn.danger {
+  border-color: rgba(255, 107, 107, 0.45);
+  background: rgba(255, 107, 107, 0.10);
+  color: #ffb4b4;
+}
+
+.action-btn.danger:hover {
+  background: rgba(255, 107, 107, 0.20);
+  border-color: rgba(255, 107, 107, 0.75);
+  color: #ffffff;
+}
+

@@ -2032,7 +2032,7 @@ function hideProcessingOverlay(successMessage) {
     const img = getPreferredImg();
 
     if (!img) {
-      showNotification("Select an image first.");
+      showNotification("Select an image first, then click Start Crop.");
       return;
     }
 
@@ -2085,7 +2085,7 @@ function hideProcessingOverlay(successMessage) {
 
     canvas.renderAll();
 
-    showNotification("✂️ Move/resize crop box, then Apply Crop.");
+    showNotification("✂️ Crop box added. Move/resize it, then click Apply Crop.");
   }
 
   function applyCrop() {
@@ -2697,7 +2697,7 @@ function hideProcessingOverlay(successMessage) {
     updateLayerList();
     updateProperties();
 
-    if (showMsg) showNotification("✅ Selected image set as background. Use Fit / Fill-Crop / Stretch to adjust.");
+    if (showMsg) showNotification("✅ Selected image set as background. Use Fit / Fill-Crop / Stretch to adjust background image.");
 
     return img;
   }

@@ -176,7 +176,7 @@
           <button class="tool-btn small apply-mini-btn" id="bgColorApplyBtn"><span>Apply</span></button>
         </div>
         <button class="tool-btn" id="bgGradient"><i class="fa-solid fa-fill-drip"></i><span>Gradient</span></button>
-        <button class="tool-btn" id="bgImageBtn"><i class="fa-solid fa-image"></i><span>Image / Crop</span></button>
+        <button class="tool-btn" id="bgImageBtn"><i class="fa-solid fa-image"></i><span>BG Image</span></button>
       </div>
 
       <div class="divider"></div>
@@ -243,6 +243,16 @@
         <div class="prop-row"><label>Border</label><input type="range" id="borderSize" min="0" max="10" step="0.5" value="2" /><span id="borderSizeLabel">2</span><button class="action-btn" id="borderApply">Apply</button></div>
         <div class="prop-row"><label>Border Color</label><input type="color" id="borderColor" value="#3a2a8a" /></div>
         <div class="prop-row"><button class="action-btn" id="applyToSelectedShape">Apply to Selected Shape</button></div>
+      </div>
+
+      <div class="prop-group">
+        <div class="prop-title">Image Crop</div>
+        <div class="prop-row crop-tool-buttons">
+          <button class="action-btn" id="imageCropStartBtn"><i class="fa-solid fa-crop-simple"></i> Start Crop</button>
+          <button class="action-btn" id="imageCropApplyBtn"><i class="fa-solid fa-check"></i> Apply Crop</button>
+          <button class="action-btn danger" id="imageCropCancelBtn"><i class="fa-solid fa-xmark"></i> Cancel</button>
+        </div>
+        <p class="crop-helper-note">Select an image, click Start Crop, resize/move the crop box, then Apply Crop.</p>
       </div>
 
       <div class="prop-group">
