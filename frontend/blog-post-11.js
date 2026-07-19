@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 11 - COMPLETE JAVASCRIPT
-// Benefits of Transparent Images for Marketing
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents

@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 10 - COMPLETE JAVASCRIPT
-// Common Background Removal Mistakes
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents

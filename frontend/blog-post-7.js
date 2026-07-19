@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 7 - COMPLETE JAVASCRIPT
-// How to Remove Background from Images Online for Free
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents

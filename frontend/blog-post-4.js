@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 4 - COMPLETE JAVASCRIPT
-// New Features: Faster, Smarter & More Powerful
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents

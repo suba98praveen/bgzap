@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 6 - COMPLETE JAVASCRIPT
-// Remove Background from PNG Images Easily
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents

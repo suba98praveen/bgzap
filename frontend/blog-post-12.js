@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 12 - COMPLETE JAVASCRIPT
-// How to Remove Background from a Logo
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents
