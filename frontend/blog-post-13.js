@@ -1,8 +1,3 @@
-// ============================================
-// BLOG POST PAGE 13 - COMPLETE JAVASCRIPT
-// How to Create a White Background for Passport Photos
-// ============================================
-
 document.addEventListener('DOMContentLoaded', function() {
   
   // Smooth Scroll for Table of Contents
